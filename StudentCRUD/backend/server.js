@@ -11,13 +11,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
-    res.send("Student CRUD REST API is Running");
-});
-
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/students", require("./routes/studentRoutes"));
-
 let initializationPromise;
 
 async function initializeApp() {
@@ -33,6 +26,7 @@ async function initializeApp() {
     await seedUsers();
 }
 
+// IMPORTANT: Initialize database BEFORE registering API routes.
 app.use(async (req, res, next) => {
     try {
         if (!initializationPromise) {
@@ -44,9 +38,19 @@ app.use(async (req, res, next) => {
     } catch (error) {
         console.error("Initialization failed:", error.message);
         initializationPromise = null;
-        res.status(500).json({ message: "Server initialization failed" });
+
+        res.status(500).json({
+            message: "Server initialization failed"
+        });
     }
 });
+
+app.get("/", (req, res) => {
+    res.send("Student CRUD REST API is Running");
+});
+
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/students", require("./routes/studentRoutes"));
 
 if (require.main === module) {
     const PORT = process.env.PORT || 5001;
